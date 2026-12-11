@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore science Shorts and Hindi Sundarkand stories from Gunju’s World."><title>Gunju’s World</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10152b;color:#f7f5ff;font:1rem/1.55 system-ui,sans-serif}main,header,footer{width:min(1120px,92%);margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;gap:15px}header strong{font-size:1.3rem}a{color:inherit}header a,.watch{display:inline-block;background:#ffd55d;color:#16152c;border-radius:30px;padding:9px 16px;text-decoration:none;font-weight:750}.hero{background:radial-gradient(ellipse at 90% 20%,#592d88,transparent 65%),linear-gradient(125deg,#25295c,#242041);border-radius:28px;padding:clamp(25px,6vw,75px);margin:18px 0 35px}h1{font-size:clamp(2.9rem,8vw,6rem);line-height:.98;margin:0 0 24px;letter-spacing:-.065em}.hero p{max-width:36ch;font-size:1.18rem}nav{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 24px}button,.share a{font:inherit;color:inherit;background:#252b48;border:1px solid #596180;border-radius:20px;padding:6px 12px;cursor:pointer;text-decoration:none}button[aria-pressed=true]{background:#e2d5ff;color:#21163b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}article{border:1px solid #444b72;background:#191f39;border-radius:20px;overflow:hidden}article:target{outline:3px solid #ffd55d}img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#312a52}.body{padding:18px}.tag{color:#d7bfff;font-size:.88rem;font-weight:700}h3{font-size:1.26rem;line-height:1.35;margin:.4rem 0}p{color:#e1dff2}.share{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.share a,.share button{font-size:.88rem}[hidden]{display:none!important}footer{padding:30px 0;color:#dedaf0}#status{position:fixed;bottom:0;right:20px;background:#252b48;border-radius:10px;padding:0 10px}a:focus-visible,button:focus-visible{outline:3px solid #ffd55d;outline-offset:3px}
+</style>
+<header><strong>Gunju’s World</strong><a href="https://www.youtube.com/@Gunju-world">YouTube channel</a></header>
+<main><section class="hero"><h1>Gunju’s World</h1><p>Big science questions in English. Ramayana and Sundarkand stories in Hindi.</p><a class="watch" href="#videos">Explore videos</a></section><h2 id="videos">Watch and share</h2><nav aria-label="Video categories"><button data-filter="all" aria-pressed="true">All videos</button><button data-filter="science" aria-pressed="false">Science Shorts</button><button data-filter="stories" aria-pressed="false">Sundarkand</button></nav><div class="grid" id="posts"></div><p id="status" role="status"></p></main><footer><a href="https://www.facebook.com/profile.php?id=61597507408152">Gunju’s World on Facebook</a></footer>
+<script>
+const posts=[
+  ['IMq0WdC7vTw','science','Why Is the Sky Blue but Sunset Red?','Follow sunlight through the atmosphere and see why the sky changes color.'],
+  ['UItVpFvfF8M','stories','हनुमान जी और लंका दहन | सुंदरकांड भाग 4','रावण की सभा से लंका दहन तक, हनुमान जी की कहानी का पूरा प्रसंग।'],
+  ['I3rYbWaP8P0','stories','श्रीराम की अंगूठी | सुंदरकांड भाग 3','अशोक वाटिका में माता सीता और हनुमान जी की मुलाकात।']
+];
+const encode=encodeURIComponent;
+const grid=document.querySelector('#posts');
+for (const [id,category,title,description] of posts) {
+  const science=category==='science';
+  const video='https://www.youtube.com/'+(science?'shorts/'+id:'watch?v='+id);
+  const thumbnail='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';
+  const shareLinks={
+    X:'https://twitter.com/intent/tweet?text='+encode(title)+'&url='+encode(video),
+    Facebook:'https://www.facebook.com/sharer/sharer.php?u='+encode(video),
+    WhatsApp:'https://api.whatsapp.com/send?text='+encode(title+' '+video),
+    Pinterest:'https://www.pinterest.com/pin/create/button/?url='+encode(video)+'&media='+encode(thumbnail)+'&description='+encode(title)
+  };
+  const destinations=Object.entries(shareLinks).map(([label,url])=>
+    `<a target="_blank" rel="noopener" href="${url.replaceAll('&','&amp;')}">${label}</a>`
+  ).join('');
+  const article=document.createElement('article');
+  article.id=id;
+  article.dataset.category=category;
+  article.innerHTML=`<a href="${video}" aria-label="Watch ${title}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"></a><div class="body"><span class="tag">${science?'Science Short · English':'Sundarkand · Hindi'}</span><h3 lang="${science?'en':'hi'}">${title}</h3><p lang="${science?'en':'hi'}">${description}</p><a class="watch" href="${video}">Watch on YouTube</a><div class="share" aria-label="Share this video">${destinations}<button type="button" class="native-share" hidden>Share via device</button><button type="button" class="copy-link">Copy link</button></div></div>`;
+  const shareButton=article.querySelector('.native-share');
+  if (typeof navigator.share==='function') {
+    shareButton.hidden=false;
+    shareButton.onclick=async()=>{
+      try{await navigator.share({title,url:video});}
+      catch(error){
+        if(error.name!=='AbortError') window.prompt('Copy the YouTube link',video);
+      }
+    };
+  }
+  article.querySelector('.copy-link').onclick=async()=>{
+    try{await navigator.clipboard.writeText(video);document.querySelector('#status').textContent='YouTube link copied.';}
+    catch{window.prompt('Copy the YouTube link',video);}
+  };
+  grid.append(article);
+}
+document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{
+  document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  for(const card of grid.children) card.hidden=button.dataset.filter!=='all'&&card.dataset.category!==button.dataset.filter;
+});
+</script></html>
